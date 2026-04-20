@@ -1,0 +1,91 @@
+<!-- templates/jobs/job_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Browse Jobs{% endblock %}
+
+{% block content %}
+<div class="tail-container py-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+        <h1 class="text-4xl font-bold text-gray-800">Find Your Next Opportunity</h1>
+        
+        <!-- Search & Filter -->
+        <form method="GET" class="flex flex-wrap gap-3 mt-4 md:mt-0">
+            <input type="text" name="search" value="{{ search_query }}" 
+                   placeholder="Search jobs or companies..." 
+                   class="px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 w-full md:w-80">
+            
+            <select name="location" class="px-4 py-3 border border-gray-300 rounded-xl focus:outline-none">
+                <option value="">All Locations</option>
+                <option value="Ahmedabad" {% if selected_location == 'Ahmedabad' %}selected{% endif %}>Ahmedabad</option>
+                <option value="Gandhinagar" {% if selected_location == 'Gandhinagar' %}selected{% endif %}>Gandhinagar</option>
+                <option value="Surat" {% if selected_location == 'Surat' %}selected{% endif %}>Surat</option>
+                <option value="Remote" {% if selected_location == 'Remote' %}selected{% endif %}>Remote</option>
+            </select>
+            
+            <button type="submit" 
+                    class="bg-blue-600 text-white px-8 py-3 rounded-xl hover:bg-blue-700 font-medium">
+                Search
+            </button>
+        </form>
+    </div>
+
+    {% if jobs %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for job in jobs %}
+            <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden">
+                <div class="p-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">{{ job.title }}</h3>
+                            <p class="text-blue-600 font-medium mt-1">{{ job.company }}</p>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700">
+                            {{ job.get_job_type_display }}
+                        </span>
+                    </div>
+                    
+                    <div class="mt-4 text-gray-600 text-sm">
+                        <p><i class="fas fa-map-marker-alt"></i> {{ job.location }}</p>
+                        {% if job.salary_range %}
+                            <p class="mt-1"><i class="fas fa-rupee-sign"></i> {{ job.salary_range }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-6 flex gap-3">
+                        <a href="{% url 'jobs:job_detail' job.pk %}" 
+                           class="flex-1 text-center bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 font-medium">
+                            View Details
+                        </a>
+                        <a href="{% url 'jobs:save_job' job.pk %}" 
+                           class="flex-1 text-center border border-gray-300 py-3 rounded-xl hover:bg-gray-50">
+                            <i class="fas fa-bookmark"></i> Save
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if is_paginated %}
+        <div class="flex justify-center mt-10">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" 
+                   class="px-5 py-2 border rounded-l-xl">Previous</a>
+            {% endif %}
+            <span class="px-6 py-2 border-t border-b">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" 
+                   class="px-5 py-2 border rounded-r-xl">Next</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+    {% else %}
+        <div class="text-center py-20">
+            <i class="fas fa-briefcase text-6xl text-gray-300"></i>
+            <p class="text-xl text-gray-500 mt-4">No jobs found matching your criteria.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

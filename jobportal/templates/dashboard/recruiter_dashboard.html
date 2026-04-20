@@ -1,0 +1,85 @@
+<!-- templates/dashboard/recruiter_dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Recruiter Dashboard{% endblock %}
+
+{% block content %}
+<div class="tail-container py-10">
+    <div class="flex justify-between items-center mb-10">
+        <h1 class="text-4xl font-bold text-gray-800">Recruiter Dashboard</h1>
+        <a href="{% url 'jobs:job_create' %}" 
+           class="bg-blue-600 text-white px-6 py-3 rounded-2xl hover:bg-blue-700 flex items-center gap-2">
+            <i class="fas fa-plus"></i> Post New Job
+        </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div class="bg-white p-8 rounded-3xl shadow">
+            <p class="text-gray-500 text-sm">Total Jobs Posted</p>
+            <p class="text-5xl font-bold text-blue-600 mt-2">{{ total_jobs }}</p>
+        </div>
+        <div class="bg-white p-8 rounded-3xl shadow">
+            <p class="text-gray-500 text-sm">Total Applications</p>
+            <p class="text-5xl font-bold text-green-600 mt-2">{{ total_applications }}</p>
+        </div>
+        <div class="bg-white p-8 rounded-3xl shadow">
+            <p class="text-gray-500 text-sm">Active Jobs</p>
+            <p class="text-5xl font-bold text-amber-600 mt-2">{{ total_jobs }}</p>
+        </div>
+    </div>
+
+    <!-- Applications Chart -->
+    <div class="bg-white rounded-3xl shadow p-8 mb-12">
+        <h2 class="text-2xl font-semibold mb-6">Applications per Job</h2>
+        <canvas id="applicationsChart" height="100"></canvas>
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="bg-white rounded-3xl shadow p-8">
+        <h2 class="text-2xl font-semibold mb-6">Recent Applications</h2>
+        {% if recent_applications %}
+            <div class="space-y-4">
+                {% for app in recent_applications %}
+                <div class="flex justify-between items-center border-b pb-4">
+                    <div>
+                        <p class="font-medium">{{ app.job.title }}</p>
+                        <p class="text-sm text-gray-600">{{ app.applicant.username }} • {{ app.applied_date|date:"d M Y" }}</p>
+                    </div>
+                    <span class="px-5 py-1.5 text-xs font-medium rounded-full 
+                        {% if app.status == 'pending' %}bg-yellow-100 text-yellow-700{% else %}bg-green-100 text-green-700{% endif %}">
+                        {{ app.get_status_display }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500">No applications yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('applicationsChart');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ job_titles|safe }},
+            datasets: [{
+                label: 'Applications',
+                data: {{ app_counts|safe }},
+                backgroundColor: '#3b82f6',
+                borderColor: '#1e40af',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,69 @@
+<!-- templates/dashboard/seeker_dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Seeker Dashboard{% endblock %}
+
+{% block content %}
+<div class="tail-container py-10">
+    <h1 class="text-4xl font-bold text-gray-800 mb-10">Job Seeker Dashboard</h1>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        <div class="bg-white p-8 rounded-3xl shadow text-center">
+            <p class="text-gray-500">Jobs Applied</p>
+            <p class="text-6xl font-bold text-blue-600 mt-3">{{ applied_count }}</p>
+        </div>
+        <div class="bg-white p-8 rounded-3xl shadow text-center">
+            <p class="text-gray-500">Jobs Saved</p>
+            <p class="text-6xl font-bold text-purple-600 mt-3">{{ saved_count }}</p>
+        </div>
+    </div>
+
+    <!-- Status Pie Chart -->
+    <div class="bg-white rounded-3xl shadow p-8 mb-12">
+        <h2 class="text-2xl font-semibold mb-6">Application Status</h2>
+        <canvas id="statusChart" height="120"></canvas>
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="bg-white rounded-3xl shadow p-8">
+        <h2 class="text-2xl font-semibold mb-6">Recent Applications</h2>
+        {% if recent_applications %}
+            <div class="space-y-6">
+                {% for app in recent_applications %}
+                <div class="flex justify-between">
+                    <div>
+                        <p class="font-semibold">{{ app.job.title }}</p>
+                        <p class="text-sm text-gray-600">{{ app.job.company }}</p>
+                    </div>
+                    <span class="px-6 py-2 rounded-full text-sm 
+                        {% if app.status == 'pending' %}bg-yellow-100 text-yellow-700{% else %}bg-green-100 text-green-700{% endif %}">
+                        {{ app.get_status_display }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500">No applications yet. Start applying!</p>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx2 = document.getElementById('statusChart');
+    new Chart(ctx2, {
+        type: 'pie',
+        data: {
+            labels: {{ status_labels|safe|default:"[]" }},
+            datasets: [{
+                data: {{ status_counts|safe|default:"[]" }},
+                backgroundColor: ['#eab308', '#22c55e', '#ef4444']
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+</script>
+{% endblock %}

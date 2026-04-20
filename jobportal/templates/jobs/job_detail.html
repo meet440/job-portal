@@ -1,0 +1,76 @@
+<!-- templates/jobs/job_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="tail-container py-10">
+    <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-lg overflow-hidden">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-8">
+            <h1 class="text-4xl font-bold">{{ job.title }}</h1>
+            <p class="text-xl mt-2">{{ job.company }}</p>
+            <div class="flex items-center gap-6 mt-4 text-sm">
+                <span><i class="fas fa-map-marker-alt"></i> {{ job.location }}</span>
+                <span><i class="fas fa-clock"></i> {{ job.get_job_type_display }}</span>
+                {% if job.salary_range %}
+                <span><i class="fas fa-rupee-sign"></i> {{ job.salary_range }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="p-8">
+            <div class="prose max-w-none">
+                <h3 class="text-2xl font-semibold mb-4">Job Description</h3>
+                <p class="text-gray-700 whitespace-pre-line">{{ job.description }}</p>
+            </div>
+
+            {% if job.skills_required %}
+            <div class="mt-10">
+                <h3 class="text-2xl font-semibold mb-4">Required Skills</h3>
+                <p class="text-gray-700">{{ job.skills_required }}</p>
+            </div>
+            {% endif %}
+            <!-- Action Buttons -->
+            <div class="mt-12 flex flex-wrap gap-4">
+                {% if user.is_authenticated %}
+                {% if not has_applied %}
+                <a href="{% url 'jobs:apply_job' job.pk %}"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-center py-4 rounded-2xl font-semibold text-lg">
+                    Apply Now
+                </a>
+                {% else %}
+                <button disabled
+                    class="flex-1 bg-gray-400 text-white py-4 rounded-2xl font-semibold cursor-not-allowed">
+                    Already Applied
+                </button>
+                {% endif %}
+
+                {% if not is_saved %}
+                <form method="POST" action="{% url 'jobs:save_job' job.pk %}" class="flex-1">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="w-full border-2 border-gray-300 hover:border-blue-600 text-gray-700 hover:text-blue-600 py-4 rounded-2xl font-semibold">
+                        <i class="fas fa-bookmark"></i> Save Job
+                    </button>
+                </form>
+                {% else %}
+                <form method="POST" action="{% url 'jobs:unsave_job' job.pk %}" class="flex-1">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="w-full border-2 border-red-300 text-red-600 py-4 rounded-2xl font-semibold">
+                        Remove from Saved
+                    </button>
+                </form>
+                {% endif %}
+                {% else %}
+                <a href="{% url 'accounts:login' %}"
+                    class="flex-1 bg-blue-600 text-white text-center py-4 rounded-2xl font-semibold">
+                    Login to Apply
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

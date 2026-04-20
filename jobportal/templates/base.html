@@ -1,0 +1,88 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}JobPortal - Find Your Dream Job{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .tail-container {
+            @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans">
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="tail-container py-4">
+            <div class="flex justify-between items-center">
+                <a href="{% url 'jobs:job_list' %}" class="flex items-center space-x-2">
+                    <i class="fas fa-briefcase text-blue-600 text-3xl"></i>
+                    <span class="text-2xl font-bold text-gray-800">JobPortal</span>
+                </a>
+
+                <div class="flex items-center space-x-6">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'jobs:job_list' %}" class="text-gray-700 hover:text-blue-600">Jobs</a>
+                    <a href="{% url 'jobs:saved_jobs' %}" class="text-gray-700 hover:text-blue-600">Saved</a>
+                    <a href="{% url 'jobs:my_applications' %}"
+                        class="text-gray-700 hover:text-blue-600">Applications</a>
+                    {% if user.role == 'recruiter' %}
+                    <a href="{% url 'dashboard:recruiter_dashboard' %}"
+                        class="text-gray-700 hover:text-blue-600 font-medium">Dashboard</a>
+                    {% else %}
+                    <a href="{% url 'dashboard:seeker_dashboard' %}"
+                        class="text-gray-700 hover:text-blue-600 font-medium">Dashboard</a>
+                    {% endif %}
+                    {% if user.role == 'recruiter' %}
+                    <a href="{% url 'jobs:job_create' %}"
+                        class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                        <i class="fas fa-plus"></i> Post Job
+                    </a>
+                    {% endif %}
+
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm text-gray-600">Hi, {{ user.username }}</span>
+                        <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="text-red-600 hover:text-red-700 font-medium">Logout</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <a href="{% url 'accounts:login' %}" class="text-gray-700 hover:text-blue-600">Login</a>
+                    <a href="{% url 'accounts:register' %}"
+                        class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="min-h-screen">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 mt-16">
+        <div class="tail-container text-center">
+            <p class="text-gray-400">© 2026 JobPortal</p>
+            <p class="text-gray-500 text-sm mt-2">MSc IT Mini Project | Developed by:-{{name}}-{{er_no}}</p>
+        </div>
+    </footer>
+
+    <script>
+        // Tailwind script for dynamic classes
+        tailwind.config = {
+            content: [],
+            theme: { extend: {} }
+        }
+    </script>
+</body>
+
+</html>

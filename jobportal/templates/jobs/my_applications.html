@@ -1,0 +1,32 @@
+<!-- templates/jobs/my_applications.html -->
+{% extends 'base.html' %}
+
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<div class="tail-container py-10">
+    <h1 class="text-4xl font-bold mb-8">My Applications</h1>
+    
+    {% if applications %}
+        <div class="space-y-6">
+            {% for app in applications %}
+            <div class="bg-white rounded-3xl p-8 flex justify-between items-center">
+                <div>
+                    <h3 class="font-semibold">{{ app.job.title }}</h3>
+                    <p class="text-blue-600">{{ app.job.company }}</p>
+                    <p class="text-sm text-gray-500">Applied on {{ app.applied_date|date:"d M, Y" }}</p>
+                </div>
+                <span class="px-6 py-2 rounded-full text-sm font-medium 
+                    {% if app.status == 'pending' %}bg-yellow-100 text-yellow-700
+                    {% elif app.status == 'shortlisted' %}bg-green-100 text-green-700
+                    {% else %}bg-red-100 text-red-700{% endif %}">
+                    {{ app.get_status_display }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-gray-500 text-center py-20">You haven't applied to any jobs yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
